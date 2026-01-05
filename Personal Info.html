@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Personal Info Form</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<form id="personalForm" action="Contact Info.html">
+  <h3 id="B">Personal Info<br><h5>Step 1/4</h5></h3>
+
+  <div class="form-row">
+    <div class="form-group">
+      <label for="firstName">First Name:</label>
+      <input type="text" id="firstName" name="firstName" required>
+    </div>
+    <div class="form-group">
+      <label for="lastName">Last Name:</label>
+      <input type="text" id="lastName" name="lastName" required>
+    </div>
+  </div>
+
+  <div class="form-row">
+    <div class="form-group">
+      <label for="dob">Date of Birth:</label>
+      <input type="date" id="dob" name="dob" required>
+    </div>
+    <div class="form-group gender-group">
+      <label>Gender:</label>
+      <div class="gender-options">
+        <label class="gender-box">
+          <input type="radio" name="gender" value="Male" required> Male
+        </label>
+        <label class="gender-box">
+          <input type="radio" name="gender" value="Female"> Female
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-row">
+    <div class="form-group">
+      <label for="nationality">Nationality:</label>
+      <input type="text" id="nationality" name="nationality" value="Sudanese" readonly>
+    </div>
+  </div>
+
+  <div class="form-row">
+    <button type="submit" class="next-btn">Next</button>
+  </div>
+</form>
+
+<!-- سكربت Firebase خارجي -->
+<script type="module">
+  import { db } from "./firebase-config.js";
+  import { collection, addDoc } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
+
+  const form = document.getElementById("personalForm");
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault(); // يمنع إعادة تحميل الصفحة
+
+    const data = {
+      firstName: form.firstName.value,
+      lastName: form.lastName.value,
+      dob: form.dob.value,
+      gender: form.gender.value,
+      nationality: form.nationality.value,
+      submittedAt: new Date() // <-- إضافة هذا الحقل لتسجيل الوقت
+    };
+
+    try {
+      await addDoc(collection(db, "users"), data); // تخزين البيانات في Firebase
+      alert("Data saved!");
+      form.reset();
+      window.location.href = "Contact Info.html"; // الانتقال للصفحة التالية
+    } catch (err) {
+      console.error("Error saving data:", err);
+    }
+  });
+</script>
+
+</body>
+</html>

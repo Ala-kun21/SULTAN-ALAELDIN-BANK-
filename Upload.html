@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Upload</title>
+<style>
+  body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: #f0f2f5;
+  }
+
+  form {
+    width: 90%;
+    max-width: 400px;
+    padding: 20px;
+    border-radius: 10px;
+    background-color: #fff;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  h3 {
+    text-align: center;
+    font-size: 20px;
+    font-weight: 700;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+  }
+
+  label {
+    margin-bottom: 5px;
+    font-size: 14px;
+  }
+
+  input[type="file"] {
+    padding: 6px;
+    font-size: 14px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+  }
+
+  .submit-btn {
+    width: 100%;
+    padding: 10px;
+    background-color: #3399ff;
+    color: #fff;
+    font-size: 16px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+
+  .submit-btn:hover {
+    background-color: #2277dd;
+  }
+</style>
+</head>
+<body>
+
+<form id="uploadForm">
+  <h3>Upload<br><h5>Step 4/4</h5></h3>
+
+  <div class="form-group">
+    <label for="personalPhoto">Personal Photo</label>
+    <input type="file" id="personalPhoto" name="personalPhoto" accept="image/*" required>
+  </div>
+
+  <div class="form-group">
+    <label for="idPhoto">ID Photo</label>
+    <input type="file" id="idPhoto" name="idPhoto" accept="image/*" required>
+  </div>
+
+  <button type="submit" class="submit-btn">Submit</button>
+</form>
+
+<script type="module">
+  import { db, storage } from "./firebase-config.js";
+  import { ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-storage.js";
+  import { doc, updateDoc, getDoc } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
+
+  const form = document.getElementById("uploadForm");
+  const userId = localStorage.getItem("userId"); // استخدم نفس userId لجميع الصفحات
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const personalFile = form.personalPhoto.files[0];
+    const idFile = form.idPhoto.files[0];
+
+    if (!personalFile || !idFile) {
+      alert("Please select both files.");
+      return;
+    }
+
+    try {
+      // رفع الصور على Firebase Storage
+      const personalRef = ref(storage, `users/${userId}_personal_${personalFile.name}`);
+      const idRef = ref(storage, `users/${userId}_id_${idFile.name}`);
+
+      const personalSnap = await uploadBytes(personalRef, personalFile);
+      const idSnap = await uploadBytes(idRef, idFile);
+
+      const personalURL = await getDownloadURL(personalSnap.ref);
+      const idURL = await getDownloadURL(idSnap.ref);
+
+      // جلب المستند الحالي للمستخدم
+      const userRef = doc(db, "users", userId);
+      const userSnap = await getDoc(userRef);
+      const currentData = userSnap.exists() ? userSnap.data() : {};
+
+      // تحديث المستند بكل البيانات + الصور + submittedAt
+      await updateDoc(userRef, {
+        ...currentData,
+        personalPhoto: personalURL,
+        idPhoto: idURL,
+        submittedAt: new Date()
+      });
+
+      alert("All data and files saved successfully!");
+      form.reset();
+      localStorage.removeItem("userId"); // تنظيف localStorage
+      window.location.href = "Statistics.html"; // الانتقال لصفحة الإحصائيات
+    } catch (err) {
+      console.error("Error uploading files:", err);
+      alert("Error uploading files. Check console.");
+    }
+  });
+</script>
+
+</body>
+</html>

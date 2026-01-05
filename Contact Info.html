@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact Info</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background-color: #f0f2f5;
+    }
+
+    form {
+      width: 90%;
+      max-width: 500px;
+      padding: 20px;
+      border-radius: 10px;
+      background-color: #fff;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    #B {
+      text-align: center;
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 20px;
+    }
+
+    .form-row {
+      display: flex;
+      gap: 15px;
+      flex-wrap: wrap;
+      margin-bottom: 15px;
+    }
+
+    .form-group{
+      flex: 1;
+      min-width: 120px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 5px;
+      font-size: 14px;
+    }
+
+    input[type="text"],
+    input[type="tel"],
+    input[type="email"],
+    select {
+      width: 100%;
+      padding: 6px;
+      font-size: 14px;
+      box-sizing: border-box;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+
+    .phone-wrapper {
+      display: flex;
+      align-items: center;
+    }
+
+    .country-code {
+      padding: 6px 10px;
+      background-color: #eee;
+      border: 1px solid #ccc;
+      border-radius: 6px 0 0 6px;
+    }
+
+    .phone-wrapper input {
+      flex: 1;
+      border-left: none;
+      border-radius: 0 6px 6px 0;
+    }
+
+    .next-btn {
+      width: 100%;
+      padding: 10px;
+      background-color: #3399ff;
+      color: #fff;
+      font-size: 16px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.3s;
+      margin-top: 10px;
+    }
+
+    .next-btn:hover {
+      background-color: #2277dd;
+    }
+  </style>
+</head>
+<body>
+
+<form id="contactForm" action="Identity Info.html">
+  <h3 id="B">Contact Info<br><h5>Step 2/4</h5></h3>
+
+  <!-- Row 1: Email + Phone -->
+  <div class="form-row">
+    <div class="form-group">
+      <label for="email">Email</label>
+      <input type="email" id="email" name="email" placeholder="example@mail.com" required>
+    </div>
+
+    <div class="form-group">
+      <label for="phone">Phone</label>
+      <div class="phone-wrapper">
+        <span class="country-code">+249</span>
+        <input type="tel" id="phone" name="phone" placeholder="912345678" pattern="[0-9]{9}" required>
+      </div>
+    </div>
+  </div>
+
+  <!-- Row 2: Country + Address -->
+  <div class="form-row">
+    <div class="form-group">
+      <label for="country">Country</label>
+      <input type="text" id="country" name="country" value="Sudan" readonly>
+    </div>
+
+    <div class="form-group">
+      <label for="address">Address</label>
+      <input type="text" id="address" name="address" placeholder="Street, Area">
+    </div>
+  </div>
+
+  <!-- Row 3: City + State -->
+  <div class="form-row">
+    <div class="form-group">
+      <label for="city">City</label>
+      <input type="text" id="city" name="city" placeholder="Khartoum">
+    </div>
+
+    <div class="form-group">
+      <label for="state">State</label>
+      <select id="state" name="state" required>
+        <option value="">--Select State--</option>
+        <option value="Khartoum">Khartoum</option>
+        <option value="Omdurman">Omdurman</option>
+        <option value="Bahri">Bahri</option>
+      </select>
+    </div>
+  </div>
+
+  <button type="submit" class="next-btn">Next</button>
+</form>
+
+<script type="module">
+  import { db } from "./firebase-config.js";
+  import { collection, addDoc } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
+
+  const form = document.getElementById("contactForm");
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const data = {
+      email: form.email.value,
+      phone: form.phone.value,
+      country: form.country.value,
+      address: form.address.value,
+      city: form.city.value,
+      state: form.state.value,
+      submittedAt: new Date() // <-- إضافة الوقت هنا
+    };
+
+    try {
+      await addDoc(collection(db, "users"), data);
+      alert("Data saved!");
+      form.reset();
+      window.location.href = "Identity Info.html"; // الانتقال للصفحة التالية
+    } catch (err) {
+      console.error("Error saving data:", err);
+    }
+  });
+</script>
+
+</body>
+</html>

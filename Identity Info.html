@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Identity Info</title>
+<style>
+  body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: #f0f2f5;
+  }
+
+  form {
+    width: 90%;
+    max-width: 500px;
+    padding: 20px;
+    border-radius: 10px;
+    background-color: #fff;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+  }
+
+  #B {
+    text-align: center;
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 20px;
+  }
+
+  .form-row {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 15px;
+  }
+
+  .form-group{
+    flex: 1;
+    min-width: 120px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  label {
+    display: block;
+    margin-bottom: 5px;
+    font-size: 14px;
+  }
+
+  input[type="text"],
+  select {
+    width: 100%;
+    padding: 6px;
+    font-size: 14px;
+    box-sizing: border-box;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+  }
+
+  .next-btn {
+    width: 100%;
+    padding: 10px;
+    background-color: #3399ff;
+    color: #fff;
+    font-size: 16px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: 0.3s;
+    margin-top: 10px;
+  }
+
+  .next-btn:hover {
+    background-color: #2277dd;
+  }
+</style>
+</head>
+<body>
+
+<form id="identityForm" action="Upload.html">
+  <h3 id="B">Identity Info<br><h5>Step 3/4</h5></h3>
+
+  <!-- Row 1: ID Type + ID Number -->
+  <div class="form-row">
+    <div class="form-group">
+      <label for="idtype">ID Type</label>
+      <select id="idtype" name="idtype" required>
+        <option value="">--Select ID Type--</option>
+        <option value="Passport">Passport</option>
+        <option value="National ID">National ID</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="idnumber">ID Number</label>
+      <input type="text" id="idnumber" name="idnumber" placeholder="Enter ID Number" required>
+    </div>
+  </div>
+
+  <!-- Next Button -->
+  <button type="submit" class="next-btn">Next</button>
+</form>
+
+<script type="module">
+  import { db } from "./firebase-config.js";
+  import { collection, addDoc } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
+
+  const form = document.getElementById("identityForm");
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault(); // يمنع إعادة تحميل الصفحة
+
+    const data = {
+      idtype: form.idtype.value,
+      idnumber: form.idnumber.value,
+      submittedAt: new Date() // <-- إضافة الوقت للتتبع
+    };
+
+    try {
+      await addDoc(collection(db, "users"), data); // تخزين البيانات في Firebase
+      alert("Data saved!");
+      form.reset();
+      window.location.href = "Upload.html"; // الانتقال للصفحة التالية
+    } catch (err) {
+      console.error("Error saving data:", err);
+    }
+  });
+</script>
+
+</body>
+</html>

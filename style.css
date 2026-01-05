@@ -1,0 +1,80 @@
+body {
+margin: 0;
+font-family: Arial, sans-serif;
+height: 100vh;
+display: flex;
+justify-content: center;
+align-items: center;
+background-color: #f0f2f5;
+}
+form {
+width: 90%;
+max-width: 500px;
+padding: 20px;
+border-radius: 10px;
+background-color: #fff;
+box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+#B {
+  text-align: center;
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 20px;
+}
+.form-row {
+  display: flex;
+  gap: 15px;
+  flex-wrap: wrap;
+  margin-bottom: 15px;
+}
+.form-group{
+  flex: 1;
+  min-width: 120px;
+}
+label {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 14px;
+}
+input[type="text"],
+input[type="date"] {
+  width: 100%;
+  padding: 6px;
+  font-size: 14px;
+  box-sizing: border-box;
+}
+.gender-group .gender-options {
+  display: flex;
+  gap: 10px;
+}
+.gender-box {
+display: flex;
+align-items: center;
+gap: 5px;
+padding: 5px 10px;
+border: 1px solid #ccc;
+border-radius: 8px;
+cursor: pointer;
+transition: 0.3s;
+}
+.gender-box input[type="radio"] {
+margin: 0;
+}
+.gender-box:hover {
+background-color: #e0f0ff;
+border-color: #3399ff;
+}
+.next-btn {
+width: 100%;
+padding: 10px;
+background-color: #3399ff;
+color: #fff;
+font-size: 16px;
+border: none;
+border-radius: 8px;
+cursor: pointer;
+transition: 0.3s;
+}
+.next-btn:hover {
+background-color: #2277dd;
+}
